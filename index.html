@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Garage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, premium, automotive — glass over slate sky, one lime accent.
+   IDEA: a car's digital logbook / glovebox service book.
+   PICTURE: the vehicle itself, floating in a glass hero card with hotspot tags for what's due.
+   COLOUR and TYPE: slate-blue gradient field, white cards, lime #d8f53c, navy #14203a; Inter Tight 300 for big figures, Inter for text.
+   LAYOUT: phone-width app column; tabs Home / History / + / Vehicle; bottom sheets for forms. */
+:root{color-scheme:light dark;
+  --page:light-dark(#e9ecf1,#0d1320);
+  --g1:light-dark(#5d7496,#1d2a42);--g2:light-dark(#8297b4,#283a58);--g3:light-dark(#a6b6cb,#30425f);
+  --card:light-dark(#f5f7fa,#1a2438);--card2:light-dark(#e8ecf2,#243049);--ink:light-dark(#15203a,#eef2f8);
+  --muted:light-dark(#76839a,#93a0b8);--line:light-dark(#e1e6ee,#2c3955);
+  --lime:#d8f53c;--navy:#14203a;--coral:#ff7b5c;--glass:rgba(255,255,255,.14);--glassb:rgba(255,255,255,.32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--page);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;justify-content:center}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.app{position:relative;width:100%;max-width:440px;min-height:100vh;color:#fff;padding-bottom:110px;
+  background:linear-gradient(180deg,var(--g1) 0,var(--g2) 420px,var(--g3) 760px,var(--g2) 100%)}
+@media(min-width:600px){body{padding:28px 0}.app{min-height:calc(100vh - 56px);border-radius:40px;overflow:hidden;box-shadow:0 40px 90px -40px rgba(20,32,58,.55)}}
+.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;letter-spacing:-.03em;line-height:1.05}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;align-items:center;gap:12px;padding:22px 18px 0}
+.av{width:46px;height:46px;border-radius:50%;background:var(--lime);color:var(--navy);display:grid;place-items:center;font-weight:700;flex:none}
+.top small{display:block;font-size:12px;opacity:.8}.top b{font-size:17px;font-weight:600}
+.rb{width:46px;height:46px;border-radius:50%;border:1px solid var(--glassb);background:var(--glass);display:grid;place-items:center;flex:none}
+.top .rb{margin-left:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--glassb);background:var(--glass);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:500;white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--lime);flex:none}
+.switch{display:flex;gap:6px;overflow-x:auto;padding:14px 18px 0;scrollbar-width:none}
+.switch button{flex:none}.switch .on{background:#fff;color:var(--navy);border-color:#fff}
+.hero{margin:14px 14px 0;border-radius:28px;border:1px solid var(--glassb);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05));position:relative;overflow:hidden;padding:18px 18px 0;min-height:300px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--lime);color:var(--navy);font-size:11px;font-weight:700;border-radius:99px;padding:5px 10px}
+.badge .dot{background:var(--navy)}
+.hero h1{font-size:30px;margin-top:12px;max-width:70%}
+.hero .reg{font-size:13px;opacity:.8;margin-top:4px;letter-spacing:.04em}
+.hero .odo{position:absolute;right:16px;top:16px;text-align:right}
+.hero .odo button{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.28);display:grid;place-items:center;margin-left:auto}
+.art{position:relative;margin:4px -6px 0;height:150px}
+.art svg.v{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 16px 12px rgba(20,32,58,.35))}
+.tag{position:absolute;right:6px;top:2px;background:var(--navy);color:var(--lime);font-size:11px;font-weight:500;border-radius:8px;padding:5px 9px;white-space:nowrap}
+.tag.warn{color:var(--coral)}
+.hot{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 5px rgba(216,245,60,.35)}
+.hero .foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -18px;padding:12px 18px;background:rgba(110,128,158,.42);backdrop-filter:blur(8px)}
+.foot div+div{border-left:1px solid rgba(255,255,255,.25);padding-left:12px}
+.foot small{display:block;font-size:11px;opacity:.75}.foot b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 14px 0}
+.tile{border-radius:24px;padding:14px 16px;min-height:132px;position:relative;text-align:left}
+.tile.w{background:var(--card);color:var(--ink)}
+.tile .ic{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+.tile .corner{position:absolute;right:14px;top:20px;font-size:12px;color:var(--muted)}
+.tile small{display:block;font-size:12px;color:var(--muted);margin-top:14px}
+.tile strong{display:block;font-size:26px;white-space:nowrap}
+.tile.l{background:var(--lime);color:var(--navy)}
+.tile.l small{color:rgba(20,32,58,.65);margin-top:0}
+.tile.l .arr{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center}
+.mbars{display:flex;gap:3px;align-items:flex-end;height:30px;margin-top:10px}
+.mbars i{flex:1;border-radius:2px;background:var(--navy);min-height:3px}
+.mbars i.z{opacity:.18}
+.sect{display:flex;justify-content:space-between;align-items:baseline;margin:22px 18px 10px}
+.sect h2{font-size:17px;font-weight:600}.sect button{font-size:13px;opacity:.85}
+.rems{display:flex;gap:10px;overflow-x:auto;padding:0 14px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rem{flex:none;width:168px;scroll-snap-align:start;background:var(--card);color:var(--ink);border-radius:22px;padding:14px;text-align:left}
+.rem .h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.rem .h span{width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--lime);display:grid;place-items:center}
+.rem .h span svg{width:15px;height:15px}
+.rem p{font-size:20px;margin-top:12px;white-space:nowrap}.rem small{font-size:11px;color:var(--muted);display:block;min-height:16px}
+.meter{height:6px;border-radius:3px;background:var(--card2);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--lime)}
+.meter i.hot2{background:var(--coral)}
+.rem.over{outline:1.5px solid var(--coral)}
+.card{margin:0 14px;background:var(--card);color:var(--ink);border-radius:26px;padding:6px 16px}
+.rec{display:flex;align-items:center;gap:12px;padding:12px 0;width:100%;text-align:left}
+.rec+.rec{border-top:1px solid var(--line)}
+.rec .ri{width:40px;height:40px;border-radius:50%;background:var(--navy);color:var(--lime);display:grid;place-items:center;flex:none}
+.rec .t{flex:1}.rec .t b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec .t small{font-size:12px;color:var(--muted)}
+.rec .c{text-align:right;font-weight:600;font-size:14px;white-space:nowrap}
+.rec .c small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.empty{padding:22px 4px;text-align:center;color:var(--muted);font-size:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 14px;scrollbar-width:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:21px;background:var(--card);color:var(--ink);font-size:14px;font-weight:500}
+.chip svg{width:16px;height:16px}.chip.on{background:var(--navy);color:#fff}.chip.on svg{color:var(--lime)}
+.ph{padding:22px 18px 0}.ph h1{font-size:34px}.ph p{opacity:.8;font-size:14px;margin-top:4px}
+.search{margin:16px 14px 12px;display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--glassb);border-radius:24px;padding:0 16px;height:48px}
+.search input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px}.search input::placeholder{color:rgba(255,255,255,.7)}
+.mh{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin:18px 20px 8px;opacity:.9}
+.vhero{position:relative;height:200px;margin-top:6px}
+.vhero svg.v{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 18px 14px rgba(20,32,58,.35))}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;font-size:14px}
+.kv+.kv{border-top:1px solid var(--line)}.kv span{color:var(--muted)}.kv b{font-weight:600;text-align:right}
+.btns{display:flex;gap:8px;margin:12px 14px 0;flex-wrap:wrap}
+.btn{height:48px;padding:0 18px;border-radius:24px;background:#fff;color:var(--navy);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn.g{background:var(--glass);border:1px solid var(--glassb);color:#fff}.btn.lime{background:var(--lime)}
+.btn.danger{background:transparent;color:#fff;border:1px solid rgba(255,123,92,.7)}
+.nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:412px;height:64px;border-radius:32px;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:space-around;padding:0 6px;box-shadow:0 18px 40px -18px rgba(20,32,58,.6);z-index:5}
+@media(min-width:600px){.nav{bottom:44px}}
+.nav button{height:50px;min-width:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;transition:padding .25s,background .25s}
+.nav button.on{background:var(--lime);color:var(--navy);padding:0 16px}.nav button:not(.on) span{display:none}
+.nav .add{background:var(--navy);color:var(--lime)}
+.welcome{padding:26px 22px 0}.welcome h1{font-size:44px;margin-top:20px}.welcome p{opacity:.85;margin-top:14px;font-size:15px;max-width:34ch}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.24em;font-size:16px}.logo svg{color:var(--lime)}
+.scrim{position:fixed;inset:0;background:rgba(10,16,30,.45);display:none;z-index:10;align-items:flex-end;justify-content:center}
+.scrim.open{display:flex}
+.sheet{width:100%;max-width:440px;max-height:92vh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;padding:10px 18px 24px;animation:up .28s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}.nav button{transition:none}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.sheet header h3{font-size:20px;font-weight:600}
+.sheet .rb{border-color:var(--line);background:var(--card2)}
+.f{display:block;margin-top:12px}.f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card2);padding:0 14px;font-size:16px;outline:0}
+.f textarea{height:80px;padding:12px 14px;resize:vertical}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.types button{height:40px;padding:0 12px;border-radius:20px;background:var(--card2);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.types button svg{width:15px;height:15px}.types .on{background:var(--navy);color:#fff}.types .on svg{color:var(--lime)}
+.sheet .save{width:100%;justify-content:center;margin-top:18px;background:var(--navy);color:#fff}
+.sheet .del{width:100%;justify-content:center;margin-top:8px;color:var(--coral);background:none;border:1px solid var(--line)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+.toast.show{opacity:1}
+.note{margin:10px 18px 0;font-size:12px;opacity:.8}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="welcome"><div class="logo">GARAGE</div><p>Loading your logbook…</p></div></div>
+<nav class="nav" id="nav" hidden></nav>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e6e9ee"/><stop offset="1" stop-color="#b7bfca"/></linearGradient>
+  <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4659"/><stop offset="1" stop-color="#141a24"/></linearGradient>
+  <radialGradient id="gr"><stop offset="0" stop-color="#dfe3e8"/><stop offset=".7" stop-color="#8b93a0"/><stop offset="1" stop-color="#474e5a"/></radialGradient>
+  <radialGradient id="gs"><stop offset="0" stop-color="#101a30" stop-opacity=".5"/><stop offset="1" stop-color="#101a30" stop-opacity="0"/></radialGradient>
+  <g id="wheel"><circle r="27" fill="#141820"/><circle r="18" fill="url(#gr)"/><circle r="14.5" fill="none" stroke="#3a404b" stroke-width="5" stroke-dasharray="2 4.2"/><circle r="4" fill="#2b313b"/></g>
+  <symbol id="car" viewBox="0 0 400 170">
+    <ellipse cx="205" cy="148" rx="198" ry="15" fill="url(#gs)"/>
+    <path d="M14,116 C14,100 30,92 62,88 L118,80 C148,56 190,44 238,45 C286,46 318,62 344,80 C370,84 386,93 390,108 L390,124 C390,131 384,134 376,134 L26,134 C18,134 14,128 14,116 Z" fill="url(#gb)"/>
+    <path d="M136,80 C162,60 196,52 236,52 C270,53 296,63 320,80 Z" fill="url(#gg)"/>
+    <path d="M228,52 L224,80" stroke="#e5e8ed" stroke-width="5"/>
+    <path d="M60,98 C150,90 290,88 384,100" stroke="#fff" stroke-width="2" fill="none"/>
+    <path d="M224,84 L226,128 M142,86 L140,128" stroke="#000" stroke-opacity=".1" stroke-width="1.2"/>
+    <path d="M18,104 L58,96" stroke="#f3f8ff" stroke-width="3" stroke-linecap="round"/>
+    <use href="#wheel" x="96" y="132"/><use href="#wheel" x="312" y="132"/>
+  </symbol>
+  <symbol id="bike" viewBox="0 0 400 170">
+    <ellipse cx="200" cy="156" rx="165" ry="12" fill="url(#gs)"/>
+    <path d="M98,124 L178,110" stroke="#2a3140" stroke-width="9" stroke-linecap="round"/>
+    <use href="#wheel" transform="translate(98 124) scale(1.38)"/>
+    <use href="#wheel" transform="translate(306 124) scale(1.38)"/>
+    <path d="M70,100 C80,82 96,80 112,84" stroke="#e9ecf1" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M150,96 L214,92 L222,128 L160,134 Z" fill="#2b3240"/>
+    <path d="M160,104 H214 M162,114 H216 M164,124 H218" stroke="#5b6474" stroke-width="2"/>
+    <path d="M186,132 C220,136 252,128 280,114" stroke="#c9cfd8" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M280,114 L292,108" stroke="#7f8896" stroke-width="11" stroke-linecap="round"/>
+    <path d="M170,96 L160,74 L262,64 L292,54" stroke="#2a3140" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M292,52 L308,124" stroke="#a3abb7" stroke-width="8" stroke-linecap="round"/>
+    <path d="M286,98 C298,90 318,90 330,102" stroke="#e9ecf1" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M100,80 L128,74 L134,90 L104,94 Z" fill="url(#gb)"/>
+    <path d="M118,76 C140,66 168,66 186,72 L184,84 C160,86 136,88 118,88 Z" fill="#1b2130"/>
+    <path d="M180,74 C188,48 246,42 272,58 L266,80 C236,86 206,88 180,86 Z" fill="url(#gb)"/>
+    <path d="M196,60 C214,52 242,52 258,60" stroke="#fff" stroke-width="2.5" fill="none"/>
+    <path d="M184,82 C212,84 240,82 266,78" stroke="#d8f53c" stroke-width="3" fill="none"/>
+    <path d="M274,40 L296,36 L314,40" stroke="#1d2330" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="304" cy="58" r="11" fill="url(#gb)"/><circle cx="306" cy="58" r="6" fill="#f3f8ff" stroke="#9aa3b0" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="scooter" viewBox="0 0 400 170">
+    <ellipse cx="205" cy="156" rx="160" ry="12" fill="url(#gs)"/>
+    <use href="#wheel" transform="translate(112 130) scale(1.08)"/>
+    <use href="#wheel" transform="translate(304 130) scale(1.08)"/>
+    <path d="M70,114 C68,88 96,76 140,78 L206,82 C214,100 220,108 236,110 L254,108 L262,120 C236,128 120,130 82,128 C74,126 70,122 70,114 Z" fill="url(#gb)"/>
+    <path d="M86,100 C110,94 170,94 200,98" stroke="#fff" stroke-width="2" fill="none"/>
+    <path d="M78,112 C120,110 180,112 228,114" stroke="#d8f53c" stroke-width="3" fill="none"/>
+    <path d="M98,76 C120,62 178,62 202,72 L200,82 C164,84 124,84 98,84 Z" fill="#1b2130"/>
+    <path d="M288,58 L304,128" stroke="#a3abb7" stroke-width="7" stroke-linecap="round"/>
+    <path d="M246,116 L266,54 C270,44 284,40 292,46 L300,58 L278,120 Z" fill="url(#gb)"/>
+    <path d="M286,112 C296,104 316,104 324,116" stroke="#e9ecf1" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M266,38 L290,34 L306,38" stroke="#1d2330" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="293" cy="50" rx="8" ry="6" fill="#f3f8ff" stroke="#9aa3b0" stroke-width="1.5"/>
+    <path d="M60,104 L72,102" stroke="#ff7b5c" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+</defs></svg>
+
+<script>
+{
+const ICON={wrench:'M14.5 6.5a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3l9-9a4 4 0 0 0-2-2z',drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+tyre:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',
+gauge:'M4 17a8 8 0 1 1 16 0M12 17l4-5',fuel:'M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M7 9h6M15 8l3 3v7a1.5 1.5 0 0 0 3 0V9l-3-3',
+tool:'M3 21l7-7M14 4l6 6-4 4-6-6zM9 9l6 6',spark:'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6',
+note:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',home:'M4 11l8-7 8 7v9H4zM10 20v-5h4v5',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+plus:'M12 5v14M5 12h14',car:'M3 15v-3l2-5h14l2 5v3M3 15h18v3H3zM7 18v1M17 18v1',bike:'M5.5 13.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M18.5 13.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M5.5 17l4-6h5l4 6M15 6h3l.5 5M9.5 11L8 8H5',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4',
+edit:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',x:'M6 6l12 12M18 6L6 18',arrow:'M7 17L17 7M9 7h8v8',cal:'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4'};
+const ic=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" ${s}><path d="${ICON[n]}"/></svg>`;
+const TYPES={service:['Service','wrench'],oil:['Oil change','drop'],tyre:['Tyres','tyre'],battery:['Battery','bolt'],insurance:['Insurance','shield'],puc:['Pollution (PUC)','gauge'],fuel:['Fuel','fuel'],repair:['Repair','tool'],wash:['Wash','spark'],other:['Other','note']};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
+const fk=n=>Math.round(n).toLocaleString('en-IN');
+const money=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fd=s=>s?pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
+const fdm=s=>s?pd(s).toLocaleDateString('en-GB',{month:'short',year:'numeric'}):'—';
+const days=s=>Math.round((pd(s)-pd(today()))/864e5);
+const addMo=(s,m)=>{const d=pd(s);d.setMonth(d.getMonth()+m);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+const S={vehicles:[],records:[],cur:null,tab:'home',filter:'all',q:'',ready:false,stale:false};
+let db=null;const LS='garage-logbook-v1';
+const lsLoad=()=>{try{const o=JSON.parse(localStorage.getItem(LS)||'{}');S.vehicles=o.v||[];S.records=o.r||[];S.cur=localStorage.getItem(LS+':cur')}catch(e){}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({v:S.vehicles,r:S.records}))}catch(e){}};
+const remember=()=>{try{localStorage.setItem(LS+':cur',S.cur||'')}catch(e){}};
+async function put(kind,obj){const a=S[kind];const i=a.findIndex(x=>x.id===obj.id);i>=0?a[i]=obj:a.push(obj);render();
+  if(db){try{await db.collection(kind).doc(obj.id).set(obj)}catch(e){toast(e.code==='quota_exceeded'?'Storage full — delete old records':'Could not save, try again')}}else lsSave()}
+async function del(kind,id){S[kind]=S[kind].filter(x=>x.id!==id);render();
+  if(db){try{await db.collection(kind).doc(id).delete()}catch(e){toast('Could not delete')}}else lsSave()}
+
+const veh=()=>S.vehicles.find(v=>v.id===S.cur)||S.vehicles[0];
+const recsOf=v=>S.records.filter(r=>r.vid===v.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.odo||0)-(a.odo||0));
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2200)};
+const KINDS=[['car','Car'],['bike','Bike'],['scooter','Scooter']];
+const kindOf=v=>KINDS.some(k=>k[0]===v.kind)?v.kind:'car';
+const DEF={car:{oilKm:5000,oilMo:6,svcKm:10000,svcMo:12,tyreKm:40000},bike:{oilKm:3000,oilMo:6,svcKm:3000,svcMo:6,tyreKm:25000},scooter:{oilKm:3000,oilMo:6,svcKm:3000,svcMo:6,tyreKm:20000}};
+const HOT={car:['58%','44%'],bike:['56%','30%'],scooter:['40%','52%']};
+const art=v=>`<svg class="v" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid meet"><use href="#${kindOf(v)}"/></svg>`;
+
+function reminders(v){
+  const rs=recsOf(v),out=[];
+  const plan=[['oil','Oil change',num(v.oilKm),num(v.oilMo)],['service','Service',num(v.svcKm),num(v.svcMo)],['tyre','Tyres',num(v.tyreKm),null]];
+  for(const [t,l,km,mo] of plan){
+    const last=rs.find(r=>r.type===t);
+    if(!last){out.push({t,l,p:0,big:'Not logged',sub:'Add your last '+l.toLowerCase()});continue}
+    const dueKm=num(last.nextKm)??(km&&num(last.odo)!=null?num(last.odo)+km:null);
+    const dueDate=last.nextDate||(mo?addMo(last.date,mo):null);
+    let p=0,big='',sub='';
+    if(dueKm!=null&&num(last.odo)!=null){const left=dueKm-(num(v.odo)||0);p=Math.max(p,((num(v.odo)||0)-num(last.odo))/Math.max(1,dueKm-num(last.odo)));big=left<0?fk(-left)+' km over':fk(left)+' km left'}
+    if(dueDate){const d=days(dueDate),span=Math.max(1,(pd(dueDate)-pd(last.date))/864e5);p=Math.max(p,1-d/span);sub=(d<0?'Was due ':'By ')+fd(dueDate);if(!big)big=d<0?(-d)+' days over':d+' days left'}
+    out.push({t,l,p,big,sub})}
+  for(const [t,l,f] of [['insurance','Insurance','insExp'],['puc','PUC','pucExp']]){
+    if(!v[f]){out.push({t,l,p:0,big:'Not set',sub:'Add expiry in Vehicle'});continue}
+    const d=days(v[f]);out.push({t,l,p:Math.min(1.2,1-d/365),big:d<0?(-d)+' days over':d+' days left',sub:'Expires '+fd(v[f])})}
+  return out}
+
+function nav(){const n=document.getElementById('nav');n.hidden=!S.vehicles.length;
+  n.innerHTML=[['home','Home','home'],['history','History','list'],['add','Add','plus'],['vehicle','Vehicle','car']].map(([k,l,i])=>
+    `<button data-tab="${k}" class="${k==='add'?'add':''}${S.tab===k?' on':''}" aria-label="${l}">${ic(i)}<span>${l}</span></button>`).join('')}
+
+function switcher(){if(S.vehicles.length<2)return'';const v=veh();
+  return `<div class="switch">${S.vehicles.map(x=>`<button class="pill${x.id===v.id?' on':''}" data-veh="${esc(x.id)}">${esc(x.name||x.model||'Vehicle')}</button>`).join('')}</div>`}
+
+function recRow(r){const [l,i]=TYPES[r.type]||TYPES.other;
+  return `<button class="rec" data-rec="${esc(r.id)}"><span class="ri">${ic(i)}</span><span class="t"><b>${esc(r.title||l)}</b><small>${fd(r.date)}${num(r.odo)!=null?' · '+fk(r.odo)+' km':''}${r.place?' · '+esc(r.place):''}</small></span><span class="c">${num(r.cost)?money(r.cost):''}<small>${esc(l)}</small></span></button>`}
+
+function home(){const v=veh(),rs=recsOf(v),rem=reminders(v);
+  const urgent=rem.filter(x=>x.big&&x.p>0).sort((a,b)=>b.p-a.p)[0];
+  const yr=new Date().getFullYear(),ys=String(yr);
+  const months=Array.from({length:12},(_,m)=>rs.filter(r=>r.date&&r.date.startsWith(ys+'-'+pad(m+1))).reduce((s,r)=>s+(num(r.cost)||0),0));
+  const total=months.reduce((a,b)=>a+b,0),mx=Math.max(...months,1);
+  const svc=rem.find(x=>x.t==='service');
+  const h=new Date().getHours(),greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  return `<div class="top"><div class="av">${esc((v.name||'V').trim().slice(0,1).toUpperCase())}</div><div><small>${greet},</small><b>${esc(v.owner||'My garage')}</b></div>
+    <button class="rb" data-act="odo" aria-label="Update odometer">${ic('gauge')}</button></div>${switcher()}
+  <div class="hero"><span class="badge"><i class="dot"></i>${fk(num(v.odo)||0)} km on the clock</span>
+    <h1 class="big">${esc(v.name||'My vehicle')}</h1><div class="reg">${esc([v.reg,v.year,v.make&&v.model?v.make+' '+v.model:v.make||v.model].filter(Boolean).join(' · '))}</div>
+    <div class="art">${art(v)}${urgent?`<span class="tag${urgent.p>=1?' warn':''}">${esc(urgent.l)} · ${esc(urgent.big)}</span><span class="hot" style="left:${HOT[kindOf(v)][0]};top:${HOT[kindOf(v)][1]}"></span>`:''}</div>
+    <div class="foot"><div><small>Fuel</small><b>${esc(v.fuel||'—')}</b></div><div><small>Insurance till</small><b>${fdm(v.insExp)}</b></div><div><small>PUC till</small><b>${fdm(v.pucExp)}</b></div></div></div>
+  <div class="row2"><button class="tile w" data-tab="vehicle"><span class="ic">${ic('cal','style="width:16px"')}</span><span class="corner">${svc&&svc.sub?esc(svc.sub.replace(/^By /,'')):''}</span>
+      <small>Next service</small><strong class="big">${esc(svc?svc.big:'—')}</strong></button>
+    <button class="tile l" data-tab="history"><small>Spent in ${yr}</small><strong class="big">${money(total)}</strong><span class="arr">${ic('arrow','style="width:16px"')}</span>
+      <div class="mbars" aria-label="Monthly spend">${months.map((m,i)=>`<i class="${m?'':'z'}" style="height:${m?Math.max(12,m/mx*100):100}%" title="${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]} ${money(m)}"></i>`).join('')}</div></button></div>
+  <div class="sect"><h2>Coming up</h2><button data-tab="vehicle">Intervals</button></div>
+  <div class="rems">${rem.map(x=>{const [,i]=TYPES[x.t];const p=Math.min(1,Math.max(0,x.p));
+    return `<button class="rem${x.p>=1?' over':''}" data-new="${x.t}"><span class="h"><span>${ic(i)}</span>${esc(x.l)}</span><p class="big">${esc(x.big)}</p><small>${esc(x.sub)}</small><div class="meter"><i class="${x.p>=.85?'hot2':''}" style="width:${p*100}%"></i></div></button>`}).join('')}</div>
+  <div class="sect"><h2>Recent</h2><button data-tab="history">See all</button></div>
+  <div class="card">${rs.length?rs.slice(0,5).map(recRow).join(''):`<div class="empty">No records yet. Tap + to log a service, oil change or tyre swap.</div>`}</div>`}
+
+function history(){const v=veh();let rs=recsOf(v);const q=S.q.trim().toLowerCase();
+  if(S.filter!=='all')rs=rs.filter(r=>r.type===S.filter);
+  if(q)rs=rs.filter(r=>[r.title,r.place,r.notes,(TYPES[r.type]||[])[0]].join(' ').toLowerCase().includes(q));
+  const groups={};rs.forEach(r=>{const k=(r.date||'').slice(0,7);(groups[k]=groups[k]||[]).push(r)});
+  const total=rs.reduce((s,r)=>s+(num(r.cost)||0),0);
+  return `<div class="ph"><h1 class="big">History</h1><p>${rs.length} record${rs.length===1?'':'s'} · ${money(total)} total</p></div>${switcher()}
+  <label class="search">${ic('search')}<input id="q" type="search" placeholder="Search garage, notes, parts" value="${esc(S.q)}" aria-label="Search records"></label>
+  <div class="chips">${[['all','All','list'],...Object.entries(TYPES).map(([k,[l,i]])=>[k,l,i])].map(([k,l,i])=>`<button class="chip${S.filter===k?' on':''}" data-filter="${k}">${ic(i)}${esc(l)}</button>`).join('')}</div>
+  ${Object.keys(groups).length?Object.entries(groups).map(([k,g])=>`<div class="mh"><span>${k?pd(k+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'No date'}</span><span>${money(g.reduce((s,r)=>s+(num(r.cost)||0),0))}</span></div><div class="card">${g.map(recRow).join('')}</div>`).join('')
+  :`<div class="card" style="margin-top:16px"><div class="empty">${q||S.filter!=='all'?'Nothing matches.':'No records yet.'}</div></div>`}`}
+
+function vehicle(){const v=veh();
+  const rows=[['Make & model',[v.make,v.model].filter(Boolean).join(' ')],['Year',v.year],['Registration',v.reg],['Fuel',v.fuel],['Colour',v.colour],['Chassis / VIN',v.vin],['Tyre size',v.tyre],['Purchased',v.bought&&fd(v.bought)],['Odometer',num(v.odo)!=null&&fk(v.odo)+' km'],['Insurance till',v.insExp&&fd(v.insExp)],['PUC till',v.pucExp&&fd(v.pucExp)]];
+  const ints=[['Oil change',v.oilKm,v.oilMo],['Service',v.svcKm,v.svcMo],['Tyres',v.tyreKm,null]];
+  return `<div class="ph"><h1 class="big">${esc(v.name||'My vehicle')}</h1><p>${esc(v.reg||'')}</p></div>${switcher()}
+  <div class="vhero">${art(v)}</div>
+  <div class="card">${rows.map(([k,x])=>`<div class="kv"><span>${k}</span><b>${x?esc(x):'—'}</b></div>`).join('')}</div>
+  <div class="btns"><button class="btn lime" data-act="editv">${ic('edit')}Edit details</button><button class="btn g" data-act="odo">${ic('gauge')}Update km</button></div>
+  <div class="sect"><h2>Reminder intervals</h2><button data-act="editv">Change</button></div>
+  <div class="card">${ints.map(([l,k,m])=>`<div class="kv"><span>${l}</span><b>${[k&&'every '+fk(k)+' km',m&&m+' months'].filter(Boolean).join(' or ')||'Off'}</b></div>`).join('')}</div>
+  <div class="sect"><h2>Garage</h2></div>
+  <div class="card">${S.vehicles.map(x=>`<button class="rec" data-veh="${esc(x.id)}"><span class="ri">${ic(kindOf(x)==='car'?'car':'bike')}</span><span class="t"><b>${esc(x.name||'Vehicle')}</b><small>${esc(x.reg||'')}</small></span><span class="c">${x.id===v.id?'Current':''}</span></button>`).join('')}</div>
+  <div class="btns"><button class="btn g" data-act="newv">${ic('plus')}Add vehicle</button><button class="btn danger" data-act="delv">Delete this vehicle</button></div>`}
+
+function welcome(){return `<div class="welcome"><div class="logo">${ic('shield','style="width:24px;height:24px"')}GARAGE</div>
+  <div class="vhero" style="margin:18px -22px 0">${art({kind:'car'})}</div>
+  <h1 class="big">Every service,<br>every kilometre.</h1>
+  <p>Car, bike or scooter — keep each vehicle's details, services, oil changes, tyres, insurance and PUC in one place — with reminders before anything is due.</p>
+  <div class="btns" style="margin:24px 0 0"><button class="btn lime" data-act="newv">${ic('plus')}Add my vehicle</button><button class="btn g" data-act="demo">Try with sample data</button></div>
+  ${S.stale?'<p class="note">Still connecting to your saved data…</p>':''}</div>`}
+
+function render(){const a=document.getElementById('app');
+  if(!S.ready){return}
+  if(!S.vehicles.length){a.innerHTML=welcome();nav();return}
+  if(!veh())S.cur=S.vehicles[0].id;
+  const y=window.scrollY;
+  a.innerHTML=(S.tab==='history'?history():S.tab==='vehicle'?vehicle():home())+(S.stale?'<p class="note">Showing saved copy — may be out of date.</p>':'');
+  nav();window.scrollTo(0,y)}
+
+/* ---------- sheets ---------- */
+const scrim=document.getElementById('scrim'),sheet=document.getElementById('sheet');
+function open(html){sheet.innerHTML='<div class="grab"></div>'+html;scrim.classList.add('open');document.body.style.overflow='hidden';const f=sheet.querySelector('input,select');f&&setTimeout(()=>f.focus(),60)}
+function close(){scrim.classList.remove('open');document.body.style.overflow=''}
+const fld=(n,l,v,t='text',x='')=>`<label class="f"><span>${l}</span><input name="${n}" type="${t}" value="${esc(v??'')}" ${t==='number'?'inputmode="decimal" min="0"':''} ${x}></label>`;
+const sel=(n,l,v,opts)=>`<label class="f"><span>${l}</span><select name="${n}">${opts.map(o=>{const [val,lab]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}"${val===v?' selected':''}>${esc(lab)}</option>`}).join('')}</select></label>`;
+
+function recForm(r,type){const v=veh();r=r||{type:type||'service',date:today(),odo:v.odo};
+  const isNew=!r.id;
+  open(`<header><h3>${isNew?'New record':'Edit record'}</h3><button class="rb" data-act="close" aria-label="Close">${ic('x')}</button></header>
+  <form id="rf"><div class="types" role="radiogroup">${Object.entries(TYPES).map(([k,[l,i]])=>`<button type="button" data-type="${k}" class="${r.type===k?'on':''}" role="radio" aria-checked="${r.type===k}">${ic(i)}${l}</button>`).join('')}</div>
+  <input type="hidden" name="type" value="${esc(r.type)}">
+  ${fld('title','Title (optional)',r.title,'text','placeholder="e.g. 3rd free service, Michelin front pair"')}
+  <div class="g2">${fld('date','Date',r.date,'date','required')}${fld('odo','Odometer (km)',r.odo,'number')}</div>
+  <div class="g2">${fld('cost','Cost (₹)',r.cost,'number')}${fld('place','Garage / shop',r.place)}</div>
+  <div class="g2">${fld('nextKm','Next due at (km)',r.nextKm,'number')}${fld('nextDate','Next due date',r.nextDate,'date')}</div>
+  <p class="hint">Leave "next due" empty to use the vehicle's reminder interval.</p>
+  <label class="f"><span>Notes / parts replaced</span><textarea name="notes">${esc(r.notes||'')}</textarea></label>
+  <button class="btn save" type="submit">${isNew?'Save record':'Save changes'}</button>
+  ${isNew?'':`<button class="btn del" type="button" data-act="delr" data-id="${esc(r.id)}">Delete record</button>`}</form>`);
+  const f=sheet.querySelector('#rf');
+  f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
+    const o={...r,...d,id:r.id||uid(),vid:r.vid||v.id};['odo','cost','nextKm'].forEach(k=>o[k]=num(o[k]));
+    put('records',o);
+    if(o.odo!=null&&o.odo>(num(v.odo)||0))put('vehicles',{...v,odo:o.odo});
+    if(o.type==='insurance'&&o.nextDate)put('vehicles',{...veh(),insExp:o.nextDate});
+    if(o.type==='puc'&&o.nextDate)put('vehicles',{...veh(),pucExp:o.nextDate});
+    close();toast(isNew?'Record saved':'Updated')}}
+
+function vehForm(v){const isNew=!v;v=v||{kind:'car',fuel:'Petrol',...DEF.car};
+  open(`<header><h3>${isNew?'Add vehicle':'Edit vehicle'}</h3><button class="rb" data-act="close" aria-label="Close">${ic('x')}</button></header>
+  <form id="vf"><div class="types" role="radiogroup" aria-label="Vehicle type">${KINDS.map(([k,l])=>`<button type="button" data-kind="${k}" class="${kindOf(v)===k?'on':''}" role="radio" aria-checked="${kindOf(v)===k}">${ic(k==='car'?'car':'bike')}${l}</button>`).join('')}</div>
+  <input type="hidden" name="kind" value="${esc(kindOf(v))}">
+  <div class="vhero" id="kprev" style="height:130px;margin:6px -6px 0">${art(v)}</div>
+  ${fld('name','Nickname',v.name,'text','required placeholder="e.g. My Classic 350"')}
+  ${fld('owner','Your name (for greeting)',v.owner)}
+  ${sel('fuel','Fuel',v.fuel,['Petrol','Diesel','CNG','Electric','Hybrid'])}
+  <div class="g2">${fld('make','Make',v.make,'text','placeholder="Maruti"')}${fld('model','Model',v.model,'text','placeholder="Swift ZXi"')}</div>
+  <div class="g2">${fld('year','Year',v.year,'number')}${fld('reg','Registration no.',v.reg,'text','placeholder="KL 07 AB 1234"')}</div>
+  <div class="g2">${fld('colour','Colour',v.colour)}${fld('tyre','Tyre size',v.tyre,'text','placeholder="185/65 R15"')}</div>
+  ${fld('vin','Chassis / VIN',v.vin)}
+  <div class="g2">${fld('odo','Odometer now (km)',v.odo,'number')}${fld('bought','Purchase date',v.bought,'date')}</div>
+  <div class="g2">${fld('insExp','Insurance expiry',v.insExp,'date')}${fld('pucExp','PUC expiry',v.pucExp,'date')}</div>
+  <div class="g2">${fld('oilKm','Oil change every (km)',v.oilKm,'number')}${fld('oilMo','…or months',v.oilMo,'number')}</div>
+  <div class="g2">${fld('svcKm','Service every (km)',v.svcKm,'number')}${fld('svcMo','…or months',v.svcMo,'number')}</div>
+  ${fld('tyreKm','Tyre change every (km)',v.tyreKm,'number')}
+  <button class="btn save" type="submit">${isNew?'Add to garage':'Save changes'}</button></form>`);
+  const f=sheet.querySelector('#vf');if(!isNew)f.dataset.edit='1';
+  f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const o={...v,...d,id:v.id||uid()};
+    ['odo','year','oilKm','oilMo','svcKm','svcMo','tyreKm'].forEach(k=>o[k]=num(o[k]));
+    S.cur=o.id;remember();if(isNew)S.tab='home';put('vehicles',o);close();toast(isNew?'Vehicle added':'Saved')}}
+
+function odoForm(){const v=veh();
+  open(`<header><h3>Update odometer</h3><button class="rb" data-act="close" aria-label="Close">${ic('x')}</button></header>
+  <form id="of">${fld('odo','Current reading (km)',v.odo,'number','required')}<p class="hint">Last saved: ${fk(num(v.odo)||0)} km</p><button class="btn save" type="submit">Save</button></form>`);
+  const f=sheet.querySelector('#of');f.onsubmit=e=>{e.preventDefault();const n=num(new FormData(f).get('odo'));if(n==null)return;put('vehicles',{...v,odo:n});close();toast('Odometer updated')}}
+
+function confirmSheet(title,msg,label,fn){open(`<header><h3>${esc(title)}</h3><button class="rb" data-act="close" aria-label="Close">${ic('x')}</button></header><p style="color:var(--muted)">${esc(msg)}</p>
+  <button class="btn save" id="ok" style="background:var(--coral)">${esc(label)}</button><button class="btn del" data-act="close" style="color:var(--ink)">Cancel</button>`);
+  sheet.querySelector('#ok').onclick=()=>{fn();close()}}
+
+function demo(){const id=uid(),y=new Date().getFullYear();const d=(m,dd)=>`${y}-${pad(m)}-${pad(dd)}`;
+  const v={id,name:'Sample Swift',owner:'Driver',kind:'car',fuel:'Petrol',make:'Maruti',model:'Swift ZXi',year:y-3,reg:'KL 07 XX 0000',colour:'Pearl white',tyre:'185/65 R15',odo:42180,bought:(y-3)+'-03-14',insExp:(y+1)+'-03-13',pucExp:d(12,28),oilKm:5000,oilMo:6,svcKm:10000,svcMo:12,tyreKm:40000};
+  put('vehicles',v);S.cur=id;remember();
+  [['service',d(2,10),31200,4850,'Authorised service centre','Periodic service — 30k'],['tyre',d(4,2),34010,13600,'Tyre shop','4 new tyres + alignment'],['fuel',d(6,18),37500,3200,'',''],
+   ['oil',d(7,22),38400,2650,'Quick lube','Engine oil + filter'],['battery',d(9,5),40100,5400,'Battery store','Amaron 45Ah'],['wash',d(11,9),41800,450,'',''],['service',d(11,20),41950,6200,'Authorised service centre','Periodic service — 40k']]
+   .forEach(([type,date,odo,cost,place,title])=>put('records',{id:uid(),vid:id,type,date,odo,cost,place,title,notes:'Sample record'}));
+  toast('Sample data loaded — delete it from Vehicle when done')}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(e.target===scrim)return;
+  const d=b.dataset;
+  if(d.tab){if(d.tab==='add'){recForm();return}S.tab=d.tab;render();window.scrollTo(0,0);return}
+  if(d.veh){S.cur=d.veh;remember();render();return}
+  if(d.filter){S.filter=d.filter;render();return}
+  if(d.rec){recForm(S.records.find(r=>r.id===d.rec));return}
+  if(d.new){recForm(null,d.new);return}
+  if(d.kind&&b.closest('#vf')){const f=b.closest('#vf');f.querySelectorAll('[data-kind]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});
+    f.querySelector('[name=kind]').value=d.kind;f.querySelector('#kprev').innerHTML=art({kind:d.kind});
+    if(!f.dataset.edit)Object.entries(DEF[d.kind]).forEach(([k,val])=>{const i=f.querySelector(`[name=${k}]`);if(i)i.value=val});return}
+  if(d.type&&b.closest('#rf')){sheet.querySelectorAll('[data-type]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});sheet.querySelector('[name=type]').value=d.type;return}
+  const a=d.act;if(!a)return;
+  if(a==='close')close();
+  else if(a==='odo')odoForm();
+  else if(a==='editv')vehForm(veh());
+  else if(a==='newv')vehForm();
+  else if(a==='demo')demo();
+  else if(a==='delr'){const id=d.id;confirmSheet('Delete record?','This record will be removed for good.','Delete',()=>{del('records',id);toast('Deleted')})}
+  else if(a==='delv'){const v=veh();confirmSheet('Delete '+(v.name||'vehicle')+'?','The vehicle and all '+recsOf(v).length+' of its records will be removed for good.','Delete vehicle',()=>{recsOf(v).forEach(r=>del('records',r.id));del('vehicles',v.id);S.cur=null;S.tab='home'})}
+});
+scrim.addEventListener('click',e=>{if(e.target===scrim)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById('q');q.focus();q.setSelectionRange(pos,pos)}});
+
+/* ---------- boot ---------- */
+async function boot(){
+  if(window.claude&&typeof claude.use==='function'){
+    try{db=await claude.use('db')}catch(e){db=null}}
+  if(!db){lsLoad();S.ready=true;render();return}
+  let got={vehicles:false,records:false};
+  const timer=setTimeout(()=>{S.stale=true;S.ready=true;render()},10000);
+  for(const k of ['vehicles','records']){
+    db.collection(k).onSnapshot(snap=>{S[k]=snap.docs.map(x=>({...x.data(),id:x.id}));got[k]=true;
+      if(got.vehicles&&got.records){S.ready=true;if(!snap.metadata.fromCache){S.stale=false;clearTimeout(timer)}}
+      try{S.cur=S.cur||localStorage.getItem(LS+':cur')}catch(e){}
+      render()},err=>{clearTimeout(timer);S.ready=true;S.stale=false;render();toast('Could not reach saved data')})}
+}
+boot();
+}
+</script>
+</body>
+</html>
