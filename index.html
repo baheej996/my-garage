@@ -2,8 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Garage</title>
+<meta name="description" content="Vehicle logbook for cars, bikes and scooters: services, oil changes, tyres, insurance and PUC reminders.">
+<meta name="theme-color" content="#5d7496">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Garage">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +36,7 @@ body{background:var(--page);color:var(--ink);font:15px/1.45 Inter,system-ui,sans
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
-.app{position:relative;width:100%;max-width:440px;min-height:100vh;color:#fff;padding-bottom:110px;
+.app{position:relative;width:100%;max-width:440px;min-height:100vh;color:#fff;padding-top:env(safe-area-inset-top);padding-bottom:calc(110px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,var(--g1) 0,var(--g2) 420px,var(--g3) 760px,var(--g2) 100%)}
 @media(min-width:600px){body{padding:28px 0}.app{min-height:calc(100vh - 56px);border-radius:40px;overflow:hidden;box-shadow:0 40px 90px -40px rgba(20,32,58,.55)}}
 .big{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;letter-spacing:-.03em;line-height:1.05}
@@ -103,7 +114,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .btn{height:48px;padding:0 18px;border-radius:24px;background:#fff;color:var(--navy);font-weight:600;display:inline-flex;align-items:center;gap:8px}
 .btn.g{background:var(--glass);border:1px solid var(--glassb);color:#fff}.btn.lime{background:var(--lime)}
 .btn.danger{background:transparent;color:#fff;border:1px solid rgba(255,123,92,.7)}
-.nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:412px;height:64px;border-radius:32px;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:space-around;padding:0 6px;box-shadow:0 18px 40px -18px rgba(20,32,58,.6);z-index:5}
+.nav{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:412px;height:64px;border-radius:32px;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:space-around;padding:0 6px;box-shadow:0 18px 40px -18px rgba(20,32,58,.6);z-index:5}
 @media(min-width:600px){.nav{bottom:44px}}
 .nav button{height:50px;min-width:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;transition:padding .25s,background .25s}
 .nav button.on{background:var(--lime);color:var(--navy);padding:0 16px}.nav button:not(.on) span{display:none}
@@ -308,13 +319,13 @@ function vehicle(){const v=veh();
   <div class="card">${ints.map(([l,k,m])=>`<div class="kv"><span>${l}</span><b>${[k&&'every '+fk(k)+' km',m&&m+' months'].filter(Boolean).join(' or ')||'Off'}</b></div>`).join('')}</div>
   <div class="sect"><h2>Garage</h2></div>
   <div class="card">${S.vehicles.map(x=>`<button class="rec" data-veh="${esc(x.id)}"><span class="ri">${ic(kindOf(x)==='car'?'car':'bike')}</span><span class="t"><b>${esc(x.name||'Vehicle')}</b><small>${esc(x.reg||'')}</small></span><span class="c">${x.id===v.id?'Current':''}</span></button>`).join('')}</div>
-  <div class="btns"><button class="btn g" data-act="newv">${ic('plus')}Add vehicle</button><button class="btn danger" data-act="delv">Delete this vehicle</button></div>`}
+  <div class="btns"><button class="btn g" data-act="newv">${ic('plus')}Add vehicle</button><button class="btn danger" data-act="delv">Delete this vehicle</button>${installBtn()}</div>`}
 
 function welcome(){return `<div class="welcome"><div class="logo">${ic('shield','style="width:24px;height:24px"')}GARAGE</div>
   <div class="vhero" style="margin:18px -22px 0">${art({kind:'car'})}</div>
   <h1 class="big">Every service,<br>every kilometre.</h1>
   <p>Car, bike or scooter — keep each vehicle's details, services, oil changes, tyres, insurance and PUC in one place — with reminders before anything is due.</p>
-  <div class="btns" style="margin:24px 0 0"><button class="btn lime" data-act="newv">${ic('plus')}Add my vehicle</button><button class="btn g" data-act="demo">Try with sample data</button></div>
+  <div class="btns" style="margin:24px 0 0"><button class="btn lime" data-act="newv">${ic('plus')}Add my vehicle</button><button class="btn g" data-act="demo">Try with sample data</button>${installBtn()}</div>
   ${S.stale?'<p class="note">Still connecting to your saved data…</p>':''}</div>`}
 
 function render(){const a=document.getElementById('app');
@@ -413,12 +424,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='editv')vehForm(veh());
   else if(a==='newv')vehForm();
   else if(a==='demo')demo();
+  else if(a==='install'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()})}
   else if(a==='delr'){const id=d.id;confirmSheet('Delete record?','This record will be removed for good.','Delete',()=>{del('records',id);toast('Deleted')})}
   else if(a==='delv'){const v=veh();confirmSheet('Delete '+(v.name||'vehicle')+'?','The vehicle and all '+recsOf(v).length+' of its records will be removed for good.','Delete vehicle',()=>{recsOf(v).forEach(r=>del('records',r.id));del('vehicles',v.id);S.cur=null;S.tab='home'})}
 });
 scrim.addEventListener('click',e=>{if(e.target===scrim)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById('q');q.focus();q.setSelectionRange(pos,pos)}});
+
+/* ---------- PWA: install + offline ---------- */
+let installEvt=null;
+function installBtn(){return installEvt?`<button class="btn g" data-act="install">${ic('plus')}Install app</button>`:''}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;render()});
+window.addEventListener('appinstalled',()=>{installEvt=null;render();toast('Installed — open Garage from your home screen')});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 /* ---------- boot ---------- */
 async function boot(){

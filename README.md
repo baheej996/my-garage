@@ -11,3 +11,12 @@ A premium-looking vehicle logbook for cars, bikes and scooters, in a single HTML
 ## Run
 
 Open `index.html` in a browser. When opened locally, data is kept in the browser's local storage.
+
+## Install as an app
+
+Open https://baheej996.github.io/my-garage/ and install it:
+
+- **Android / Chrome / Edge:** tap **Install app** on the welcome or Vehicle screen, or use the browser menu → *Install app* / *Add to Home screen*.
+- **iPhone / iPad (Safari):** Share → *Add to Home Screen*.
+
+It then opens full-screen with its own icon and works offline.
